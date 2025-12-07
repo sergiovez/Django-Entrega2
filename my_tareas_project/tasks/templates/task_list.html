@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Tareas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Tareas</h2>
+    <a href="{% url 'tasks:create' %}" class="btn btn-success mb-3">Crear Nueva Tarea</a>
+
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-3">
+            <input type="text" name="search" placeholder="Buscar tareas o tableros" value="{{ request.GET.search }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <select name="priority" class="form-select">
+                <option value="">Todas prioridades</option>
+                <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>Baja</option>
+                <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>Media</option>
+                <option value="high" {% if request.GET.priority == 'high' %}selected{% endif %}>Alta</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="assigned_to" class="form-select">
+                <option value="">Todos usuarios</option>
+                {% for user in users %}
+                    <option value="{{ user.id }}" {% if request.GET.assigned_to == user.id|stringformat:"s" %}selected{% endif %}>{{ user.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="tags" multiple class="form-select">
+                {% for tag in tags %}
+                    <option value="{{ tag.id }}" {% if tag.id|stringformat:"s" in selected_tags %}selected{% endif %}>{{ tag.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="list-group">
+        {% for task in object_list %}
+        <div class="list-group-item mb-2">
+            <h5>{{ task.title }}</h5>
+
+            <p class="mb-1">
+                Lista: {{ task.tasklist.name }} <br>
+                Tablero: {{ task.tasklist.board.name }} <br>
+                Asignado a: {{ task.assigned_to.username }} <br>
+                Prioridad: {{ task.get_priority_display }} <br>
+                Estado: {{ task.get_status_display }} <br>
+                Fecha límite: {{ task.due_date|date:"Y-m-d H:i" }} <br>
+                Creada: {{ task.created_at|date:"Y-m-d H:i" }} <br>
+                Actualizada: {{ task.updated_at|date:"Y-m-d H:i" }}
+            </p>
+
+            <p>
+                Tags:
+                {% for tag in task.tags.all %}
+                    <span class="badge bg-primary">{{ tag.name }}</span>
+                {% empty %}
+                    Ninguno
+                {% endfor %}
+            </p>
+
+            <a href="{% url 'tasks:update' task.id %}" class="btn btn-sm btn-warning">Editar</a>
+            <a href="{% url 'tasks:delete' task.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+        </div>
+        {% empty %}
+            <p>No hay tareas.</p>
+        {% endfor %}
+    </div>
+
+
+    <div class="mt-3">
+        <a href="{% url 'tasks:export_csv' %}" class="btn btn-primary">Exportar CSV</a>
+        <a href="{% url 'tasks:export_json' %}" class="btn btn-secondary">Exportar JSON</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Listas de Tareas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Listas de Tareas</h2>
+    <a href="{% url 'tasklists:create' %}" class="btn btn-success mb-3">Crear Nueva Lista</a>
+
+    <div class="list-group">
+        {% for tasklist in tasklists %}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ tasklist.name }}</strong>  
+                    <small class="text-muted d-block">
+                        Tablero: {{ tasklist.board.name }}  
+                        | Creada: {{ tasklist.created_at|date:"d/m/Y H:i" }}  
+                        | Actualizada: {{ tasklist.updated_at|date:"d/m/Y H:i" }}
+                    </small>
+                </div>
+
+                <span>
+                    <a href="{% url 'tasklists:update' tasklist.id %}" class="btn btn-sm btn-warning">Editar</a>
+                    <a href="{% url 'tasklists:delete' tasklist.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                </span>
+            </div>
+        </div>
+        {% empty %}
+            <p>No hay listas de tareas.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

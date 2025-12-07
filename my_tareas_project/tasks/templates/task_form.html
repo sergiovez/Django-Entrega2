@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Crear/Editar Tarea{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">{% if object %}Editar{% else %}Crear{% endif %} Tarea</h2>
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            {{ form.title.label_tag }}
+            {{ form.title|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.description.label_tag }}
+            {{ form.description|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.tasklist.label_tag }}
+            {{ form.tasklist|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.assigned_to.label_tag }}
+            {{ form.assigned_to|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.priority.label_tag }}
+            {{ form.priority|add_class:"form-select" }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.status.label_tag }}
+            {{ form.status|add_class:"form-select" }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.due_date.label_tag }}
+            {{ form.due_date|add_class:"form-control" }}
+        </div>
+
+    <div class="mb-3">
+        <label for="id_tags_input">Tags:</label>
+
+        <input type="text" id="id_tags_input" placeholder="Escribe un tag y pulsa Enter" class="form-control">
+
+        <div id="tags_container" class="mt-2"></div>
+
+        <input type="hidden" name="new_tags" id="id_new_tags_hidden">
+    </div>
+
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'tasks:list' %}" class="btn btn-secondary">Volver</a>
+    </form>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const input = document.getElementById("id_tags_input");
+    const container = document.getElementById("tags_container");
+    const hiddenInput = document.getElementById("id_new_tags_hidden");
+
+    let tags = [];
+
+    function renderTags() {
+        container.innerHTML = "";
+        tags.forEach((tag, index) => {
+            const span = document.createElement("span");
+            span.className = "badge bg-primary me-2 p-2";
+            span.textContent = tag;
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn-close btn-close-white btn-sm ms-2";
+            removeBtn.onclick = () => {
+                tags.splice(index, 1);
+                renderTags();
+            };
+
+            span.appendChild(removeBtn);
+            container.appendChild(span);
+        });
+
+        hiddenInput.value = tags.join(",");
+    }
+
+    input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const tag = input.value.trim();
+            if (tag !== "" && !tags.includes(tag)) {
+                tags.push(tag);
+                renderTags();
+            }
+            input.value = "";
+        }
+    });
+});
+</script>
+
+{% endblock %}
+

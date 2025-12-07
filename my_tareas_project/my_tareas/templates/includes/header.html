@@ -1,0 +1,22 @@
+<header class="bg-dark text-white py-3 mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h1 class="h4">
+            <a href="{% url 'boards:list' %}" class="text-white text-decoration-none">Mi Gestor de Tareas</a>
+        </h1>
+        <nav>
+            <ul class="nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item"><a href="{% url 'boards:list' %}" class="nav-link text-white">Boards</a></li>
+                    <li class="nav-item"><a href="{% url 'tasklists:list' %}" class="nav-link text-white">TaskLists</a></li>
+                    <li class="nav-item"><a href="{% url 'tasks:list' %}" class="nav-link text-white">Tasks</a></li>
+                    <li class="nav-item nav-link text-white">Hola, {{ user.username }}</li>
+                    <li class="nav-item"><a href="{% url 'accounts:logout' %}" class="nav-link text-white">Logout</a></li>
+                {% else %}
+                    <li class="nav-item"><a href="{% url 'accounts:login' %}" class="nav-link text-white">Login</a></li>
+                    <li class="nav-item"><a href="{% url 'accounts:register' %}" class="nav-link text-white">Registro</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</header>
+
