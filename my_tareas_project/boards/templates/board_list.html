@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Tableros{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Mis Tableros</h2>
+    <a href="{% url 'boards:create' %}" class="btn btn-success mb-3">Crear nuevo tablero</a>
+
+    <div class="list-group">
+        {% for board in boards %}
+        <div class="list-group-item">
+            <h5 class="mb-1">{{ board.name }}</h5>
+            <p class="mb-1">{{ board.description|default:"Sin descripción" }}</p>
+
+            <small>
+                <strong>Owner:</strong> {{ board.owner.username }}<br>
+                <strong>Miembros:</strong>
+                {% if board.members.all %}
+                    {{ board.members.all|join:", " }}
+                {% else %}
+                    Sin miembros
+                {% endif %}
+                <br>
+                <strong>Creado:</strong> {{ board.created_at|date:"d/m/Y H:i" }}
+            </small>
+
+            <div class="mt-2">
+                <a href="{% url 'boards:edit' board.pk %}" class="btn btn-sm btn-warning">Editar</a>
+                <a href="{% url 'boards:delete' board.pk %}" class="btn btn-sm btn-danger">Eliminar</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No tienes tableros aún.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+
