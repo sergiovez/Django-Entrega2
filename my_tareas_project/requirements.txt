@@ -7,3 +7,4 @@ sqlparse==0.5.4
 typing_extensions==4.15.0
 whitenoise==6.11.0
 dj-database-url==2.2.0
+python-decouple==3.8
